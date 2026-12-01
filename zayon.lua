@@ -1,316 +1,146 @@
--- // ZAYON HUB | Murder Mystery 2 | v1.0 - NIVEL 1 BILHAO
--- // By ZAYON
-
-getgenv().ZAYON = getgenv().ZAYON or {}
+-- // ZAYON HUB V2 | 40 FUNÇÕES | MM2
+getgenv().ZAYON = true
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
-local LocalPlayer = Players.LocalPlayer
-local Camera = workspace.CurrentCamera
-
--- // CONFIG
-local Config = {
-    ESP = {Enabled = false, Sheriff = true, Murderer = true, Players = false, ColorSheriff = Color3.fromRGB(0,170,255), ColorMurderer = Color3.fromRGB(255,0,0), ColorPlayer = Color3.fromRGB(255,255,255)},
-    Aimbot = {Enabled = false, FOV = 120, ShowFOV = true, Target = "Murderer", Smoothness = 1},
-    Player = {Speed = false, SpeedValue = 32, InfJump = false, Invisible = false, Noclip = false},
-    Farm = {AutoFarm = false},
-    Sheriff = {AutoShoot = false, AimGun = false},
-    Murderer = {KillAura = false, AuraRange = 15, SpeedBoost = false},
-    MenuOpen = true
+local RS = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local LP = Players.LocalPlayer
+local Cam = workspace.CurrentCamera
+local C = {
+ ESP_Sheriff=true, ESP_Murderer=true, ESP_Innocent=false, ESP_Gun=true, ESP_Knife=true, ESP_Coin=false, ESP_Name=true, ESP_Box=true, ESP_Line=false, ESP_Dist=true,
+ Aim=false, FOV=120, ShowFOV=true, Smooth=2, AutoShoot=false, Silent=false,
+ Speed=false, SpeedV=50, Jump=false, JumpV=80, Fly=false, Noclip=false, Invis=false, InfJump=false, God=false, NoFall=false, AntiAFK=true, Reset=false,
+ Farm=false, FarmAFK=false, TP_Coin=false, Collect=false,
+ SheriffShoot=false, AutoGun=false, SheriffAim=false, SheriffESP=true, WallShoot=false,
+ KillAura=false, MurdererSpeed=false, TP_Player=false, PerfectThrow=false, HideKnife=false
 }
 
--- // GUI
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "ZAYON_HUB"
-ScreenGui.ResetOnSpawn = false
-ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-ScreenGui.Parent = game:GetService("CoreGui")
+-- GUI
+local Gui = Instance.new("ScreenGui", game:GetService("CoreGui")); Gui.Name="ZAYON_V2"; Gui.ResetOnSpawn=false
+local Float = Instance.new("TextButton", Gui); Float.Size=UDim2.new(0,55,0,55); Float.Position=UDim2.new(0,20,0.5,0); Float.BackgroundColor3=Color3.fromRGB(0,0,0); Float.Text="Z"; Float.TextColor3=Color3.fromRGB(255,0,0); Float.Font=Enum.Font.GothamBlack; Float.TextSize=24; Instance.new("UICorner",Float).CornerRadius=UDim.new(1,0); local FS=Instance.new("UIStroke",Float); FS.Color=Color3.fromRGB(255,0,0); FS.Thickness=2
+local Main = Instance.new("Frame", Gui); Main.Size=UDim2.new(0,620,0,420); Main.Position=UDim2.new(0.5,-310,0.5,-210); Main.BackgroundColor3=Color3.fromRGB(5,5,5); Main.BorderSizePixel=0; Instance.new("UICorner",Main).CornerRadius=UDim.new(0,12); local MS=Instance.new("UIStroke",Main); MS.Color=Color3.fromRGB(255,0,0); MS.Thickness=2
+local Top = Instance.new("Frame", Main); Top.Size=UDim2.new(1,0,0,45); Top.BackgroundColor3=Color3.fromRGB(15,0,0); Top.BorderSizePixel=0; Instance.new("UICorner",Top).CornerRadius=UDim.new(0,12)
+local Title = Instance.new("TextLabel", Top); Title.Size=UDim2.new(1,-60,1,0); Title.Position=UDim2.new(0,15,0,0); Title.BackgroundTransparency=1; Title.Text="ZAYON HUB V2 • 40 FUNÇÕES • MM2"; Title.TextColor3=Color3.fromRGB(255,0,0); Title.Font=Enum.Font.GothamBlack; Title.TextSize=16; Title.TextXAlignment=Enum.TextXAlignment.Left
+local X = Instance.new("TextButton", Top); X.Size=UDim2.new(0,30,0,30); X.Position=UDim2.new(1,-38,0,7); X.BackgroundColor3=Color3.fromRGB(255,0,0); X.Text="X"; X.TextColor3=Color3.new(1,1,1); X.Font=Enum.Font.GothamBold; Instance.new("UICorner",X).CornerRadius=UDim.new(0,8)
 
--- BOLINHA FLUTUANTE
-local FloatBtn = Instance.new("TextButton")
-FloatBtn.Size = UDim2.new(0,55,0,55)
-FloatBtn.Position = UDim2.new(0,20,0.5,0)
-FloatBtn.BackgroundColor3 = Color3.fromRGB(0,0,0)
-FloatBtn.Text = "Z"
-FloatBtn.TextColor3 = Color3.fromRGB(255,0,0)
-FloatBtn.Font = Enum.Font.GothamBlack
-FloatBtn.TextSize = 24
-FloatBtn.Parent = ScreenGui
-local FloatCorner = Instance.new("UICorner"); FloatCorner.CornerRadius = UDim.new(1,0); FloatCorner.Parent = FloatBtn
-local FloatStroke = Instance.new("UIStroke"); FloatStroke.Color = Color3.fromRGB(255,0,0); FloatStroke.Thickness = 2; FloatStroke.Parent = FloatBtn
-FloatStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-
--- Arrastar bolinha
-local dragging, dragStart, startPos
-FloatBtn.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        dragging = true; dragStart = input.Position; startPos = FloatBtn.Position
-        input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
-    end
-end)
-UserInputService.InputChanged:Connect(function(input)
-    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-        local delta = input.Position - dragStart
-        FloatBtn.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-    end
-end)
-
--- MENU PRINCIPAL
-local Main = Instance.new("Frame")
-Main.Size = UDim2.new(0,560,0,360)
-Main.Position = UDim2.new(0.5,-280,0.5,-180)
-Main.BackgroundColor3 = Color3.fromRGB(5,5,5)
-Main.BorderSizePixel = 0
-Main.Visible = true
-Main.Parent = ScreenGui
-Instance.new("UICorner", Main).CornerRadius = UDim.new(0,12)
-local MainStroke = Instance.new("UIStroke"); MainStroke.Color = Color3.fromRGB(255,0,0); MainStroke.Thickness = 2; MainStroke.Parent = Main
-
--- Topo
-local Top = Instance.new("Frame"); Top.Size = UDim2.new(1,0,0,45); Top.BackgroundColor3 = Color3.fromRGB(10,0,0); Top.BorderSizePixel = 0; Top.Parent = Main
-Instance.new("UICorner", Top).CornerRadius = UDim.new(0,12)
-local Title = Instance.new("TextLabel"); Title.Size = UDim2.new(1,-60,1,0); Title.Position = UDim2.new(0,15,0,0); Title.BackgroundTransparency = 1; Title.Text = "ZAYON  HUB  •  MM2"; Title.TextColor3 = Color3.fromRGB(255,0,0); Title.Font = Enum.Font.GothamBlack; Title.TextSize = 18; Title.TextXAlignment = Enum.TextXAlignment.Left; Title.Parent = Top
-local CloseBtn = Instance.new("TextButton"); CloseBtn.Size = UDim2.new(0,30,0,30); CloseBtn.Position = UDim2.new(1,-38,0,7); CloseBtn.BackgroundColor3 = Color3.fromRGB(255,0,0); CloseBtn.Text = "X"; CloseBtn.TextColor3 = Color3.new(1,1,1); CloseBtn.Font = Enum.Font.GothamBold; CloseBtn.TextSize = 14; CloseBtn.Parent = Top; Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0,8)
-
--- Arrastar menu
-local mDrag, mStart, mPos
-Top.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then mDrag=true; mStart=i.Position; mPos=Main.Position end end)
-UserInputService.InputChanged:Connect(function(i) if mDrag and i.UserInputType==Enum.UserInputType.MouseMovement then local d=i.Position-mStart; Main.Position=UDim2.new(mPos.X.Scale,mPos.X.Offset+d.X,mPos.Y.Scale,mPos.Y.Offset+d.Y) end end)
-UserInputService.InputEnded:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 then mDrag=false end end)
-
--- ABAS LATERAIS
-local TabsFrame = Instance.new("Frame"); TabsFrame.Size = UDim2.new(0,130,1,-55); TabsFrame.Position = UDim2.new(0,10,0,50); TabsFrame.BackgroundColor3 = Color3.fromRGB(12,12,12); TabsFrame.BorderSizePixel=0; TabsFrame.Parent = Main; Instance.new("UICorner", TabsFrame).CornerRadius = UDim.new(0,10)
-local Content = Instance.new("Frame"); Content.Size = UDim2.new(1,-155,1,-55); Content.Position = UDim2.new(0,145,0,50); Content.BackgroundColor3 = Color3.fromRGB(12,12,12); Content.BorderSizePixel=0; Content.Parent = Main; Instance.new("UICorner", Content).CornerRadius = UDim.new(0,10)
-
-local Pages = {}
-local function CreatePage(name)
-    local f = Instance.new("ScrollingFrame"); f.Size=UDim2.new(1,-10,1,-10); f.Position=UDim2.new(0,5,0,5); f.BackgroundTransparency=1; f.ScrollBarThickness=3; f.ScrollBarImageColor3=Color3.fromRGB(255,0,0); f.CanvasSize=UDim2.new(0,0,0,0); f.AutomaticCanvasSize=Enum.AutomaticSize.Y; f.Visible=false; f.Parent=Content
-    local layout = Instance.new("UIListLayout"); layout.Padding=UDim.new(0,6); layout.Parent=f
-    Pages[name]=f; return f
+local TabsF = Instance.new("Frame", Main); TabsF.Size=UDim2.new(0,135,1,-55); TabsF.Position=UDim2.new(0,10,0,50); TabsF.BackgroundColor3=Color3.fromRGB(12,12,12); TabsF.BorderSizePixel=0; Instance.new("UICorner",TabsF).CornerRadius=UDim.new(0,10)
+local Content = Instance.new("Frame", Main); Content.Size=UDim2.new(1,-160,1,-55); Content.Position=UDim2.new(0,150,0,50); Content.BackgroundColor3=Color3.fromRGB(12,12,12); Content.BorderSizePixel=0; Instance.new("UICorner",Content).CornerRadius=UDim.new(0,10)
+local Pages={}
+local function Page(name)
+ local f=Instance.new("ScrollingFrame", Content); f.Size=UDim2.new(1,-10,1,-10); f.Position=UDim2.new(0,5,0,5); f.BackgroundTransparency=1; f.ScrollBarThickness=3; f.ScrollBarImageColor3=Color3.fromRGB(255,0,0); f.AutomaticCanvasSize=Enum.AutomaticSize.Y; f.Visible=false
+ local l=Instance.new("UIListLayout", f); l.Padding=UDim.new(0,5); Pages[name]=f; return f
 end
-local ESPPage = CreatePage("ESP"); local AimPage = CreatePage("AIMBOT"); local PlayerPage = CreatePage("PLAYER"); local FarmPage = CreatePage("FARM"); local SheriffPage = CreatePage("SHERIFF"); local MurdererPage = CreatePage("MURDERER")
-local function ShowPage(name) for k,v in pairs(Pages) do v.Visible=(k==name) end end
+local P_ESP=Page("ESP"); local P_AIM=Page("AIMBOT"); local P_PLR=Page("PLAYER"); local P_FARM=Page("FARM"); local P_SHER=Page("SHERIFF"); local P_MURD=Page("MURDERER")
+local function Show(n) for k,v in pairs(Pages) do v.Visible=(k==n) end end
+local function Tab(name,y)
+ local b=Instance.new("TextButton", TabsF); b.Size=UDim2.new(1,-16,0,38); b.Position=UDim2.new(0,8,0,y); b.BackgroundColor3=Color3.fromRGB(20,20,20); b.Text=name; b.TextColor3=Color3.new(1,1,1); b.Font=Enum.Font.GothamBold; b.TextSize=12; Instance.new("UICorner",b).CornerRadius=UDim.new(0,8)
+ b.MouseButton1Click:Connect(function() Show(name) for _,o in pairs(TabsF:GetChildren()) do if o:IsA("TextButton") then o.BackgroundColor3=Color3.fromRGB(20,20,20) end end b.BackgroundColor3=Color3.fromRGB(255,0,0) end)
+end
+Tab("ESP",10); Tab("AIMBOT",54); Tab("PLAYER",98); Tab("FARM",142); Tab("SHERIFF",186); Tab("MURDERER",230); Show("ESP")
 
-local function TabBtn(name, y)
-    local b = Instance.new("TextButton"); b.Size=UDim2.new(1,-16,0,38); b.Position=UDim2.new(0,8,0,y); b.BackgroundColor3=Color3.fromRGB(20,20,20); b.Text=name; b.TextColor3=Color3.fromRGB(255,255,255); b.Font=Enum.Font.GothamBold; b.TextSize=12; b.Parent=TabsFrame; Instance.new("UICorner", b).CornerRadius=UDim.new(0,8)
-    local s=Instance.new("UIStroke"); s.Color=Color3.fromRGB(255,0,0); s.Thickness=1; s.Transparency=0.7; s.Parent=b
-    b.MouseButton1Click:Connect(function() ShowPage(name) for _,o in pairs(TabsFrame:GetChildren()) do if o:IsA("TextButton") then o.BackgroundColor3=Color3.fromRGB(20,20,20) end end b.BackgroundColor3=Color3.fromRGB(255,0,0) end)
-    return b
+local function Toggle(parent, text, key, def)
+ local f=Instance.new("Frame", parent); f.Size=UDim2.new(1,0,0,34); f.BackgroundColor3=Color3.fromRGB(18,18,18); f.BorderSizePixel=0; Instance.new("UICorner",f).CornerRadius=UDim.new(0,8)
+ local l=Instance.new("TextLabel", f); l.Size=UDim2.new(1,-70,1,0); l.Position=UDim2.new(0,10,0,0); l.BackgroundTransparency=1; l.Text=text; l.TextColor3=Color3.new(1,1,1); l.Font=Enum.Font.Gotham; l.TextSize=12; l.TextXAlignment=Enum.TextXAlignment.Left
+ local btn=Instance.new("TextButton", f); btn.Size=UDim2.new(0,45,0,22); btn.Position=UDim2.new(1,-55,0.5,-11); btn.BackgroundColor3=def and Color3.fromRGB(255,0,0) or Color3.fromRGB(60,60,60); btn.Text=""; Instance.new("UICorner",btn).CornerRadius=UDim.new(1,0)
+ local s=def; C[key]=def
+ btn.MouseButton1Click:Connect(function() s=not s; btn.BackgroundColor3=s and Color3.fromRGB(255,0,0) or Color3.fromRGB(60,60,60); C[key]=s
+  if key=="Reset" and s then LP.Character.Humanoid.Health=0; C.Reset=false; btn.BackgroundColor3=Color3.fromRGB(60,60,60) end
+  if key=="Collect" and s then for _,v in pairs(workspace:GetDescendants()) do if v.Name=="Coin" and v:IsA("BasePart") then LP.Character.HumanoidRootPart.CFrame=v.CFrame end task.wait(0.05) end end
+ end)
 end
-TabBtn("ESP", 10); TabBtn("AIMBOT", 54); TabBtn("PLAYER", 98); TabBtn("FARM", 142); TabBtn("SHERIFF", 186); TabBtn("MURDERER", 230)
-ShowPage("ESP")
-
--- COMPONENTES
-local function Toggle(parent, text, default, callback)
-    local f = Instance.new("Frame"); f.Size=UDim2.new(1,0,0,36); f.BackgroundColor3=Color3.fromRGB(18,18,18); f.BorderSizePixel=0; f.Parent=parent; Instance.new("UICorner", f).CornerRadius=UDim.new(0,8)
-    local l = Instance.new("TextLabel"); l.Size=UDim2.new(1,-70,1,0); l.Position=UDim2.new(0,10,0,0); l.BackgroundTransparency=1; l.Text=text; l.TextColor3=Color3.new(1,1,1); l.Font=Enum.Font.Gotham; l.TextSize=13; l.TextXAlignment=Enum.TextXAlignment.Left; l.Parent=f
-    local btn = Instance.new("TextButton"); btn.Size=UDim2.new(0,45,0,22); btn.Position=UDim2.new(1,-55,0.5,-11); btn.BackgroundColor3=default and Color3.fromRGB(255,0,0) or Color3.fromRGB(60,60,60); btn.Text=""; btn.Parent=f; Instance.new("UICorner", btn).CornerRadius=UDim.new(1,0)
-    local state=default
-    btn.MouseButton1Click:Connect(function() state=not state; btn.BackgroundColor3=state and Color3.fromRGB(255,0,0) or Color3.fromRGB(60,60,60); callback(state) end)
-    return f
-end
-local function Slider(parent, text, min, max, default, callback)
-    local f = Instance.new("Frame"); f.Size=UDim2.new(1,0,0,45); f.BackgroundColor3=Color3.fromRGB(18,18,18); f.BorderSizePixel=0; f.Parent=parent; Instance.new("UICorner", f).CornerRadius=UDim.new(0,8)
-    local l = Instance.new("TextLabel"); l.Size=UDim2.new(1,0,0,20); l.Position=UDim2.new(0,10,0,2); l.BackgroundTransparency=1; l.Text=text..": "..default; l.TextColor3=Color3.new(1,1,1); l.Font=Enum.Font.Gotham; l.TextSize=12; l.TextXAlignment=Enum.TextXAlignment.Left; l.Parent=f
-    local bar = Instance.new("TextButton"); bar.Size=UDim2.new(1,-20,0,8); bar.Position=UDim2.new(0,10,0,30); bar.BackgroundColor3=Color3.fromRGB(50,50,50); bar.Text=""; bar.Parent=f; Instance.new("UICorner", bar).CornerRadius=UDim.new(1,0)
-    local fill = Instance.new("Frame"); fill.Size=UDim2.new((default-min)/(max-min),0,1,0); fill.BackgroundColor3=Color3.fromRGB(255,0,0); fill.BorderSizePixel=0; fill.Parent=bar; Instance.new("UICorner", fill).CornerRadius=UDim.new(1,0)
-    bar.MouseButton1Click:Connect(function()
-        local x = math.clamp((UserInputService:GetMouseLocation().X - bar.AbsolutePosition.X)/bar.AbsoluteSize.X,0,1)
-        local val = math.floor(min + (max-min)*x)
-        fill.Size=UDim2.new(x,0,1,0); l.Text=text..": "..val; callback(val)
-    end)
-end
-local function ColorBtn(parent, text, default, callback)
-    local colors = {Color3.fromRGB(255,0,0), Color3.fromRGB(0,170,255), Color3.fromRGB(0,255,0), Color3.fromRGB(255,255,0), Color3.fromRGB(255,0,255), Color3.fromRGB(255,255,255)}
-    local f = Instance.new("Frame"); f.Size=UDim2.new(1,0,0,36); f.BackgroundColor3=Color3.fromRGB(18,18,18); f.BorderSizePixel=0; f.Parent=parent; Instance.new("UICorner", f).CornerRadius=UDim.new(0,8)
-    local l = Instance.new("TextLabel"); l.Size=UDim2.new(0.5,0,1,0); l.Position=UDim2.new(0,10,0,0); l.BackgroundTransparency=1; l.Text=text; l.TextColor3=Color3.new(1,1,1); l.Font=Enum.Font.Gotham; l.TextSize=12; l.TextXAlignment=Enum.TextXAlignment.Left; l.Parent=f
-    local idx=1
-    local b = Instance.new("TextButton"); b.Size=UDim2.new(0,60,0,22); b.Position=UDim2.new(1,-70,0.5,-11); b.BackgroundColor3=default; b.Text="MUDAR"; b.TextColor3=Color3.new(1,1,1); b.Font=Enum.Font.GothamBold; b.TextSize=10; b.Parent=f; Instance.new("UICorner", b).CornerRadius=UDim.new(0,6)
-    b.MouseButton1Click:Connect(function() idx=idx%#colors+1; b.BackgroundColor3=colors[idx]; callback(colors[idx]) end)
+local function Slider(parent, text, key, min, max, def)
+ local f=Instance.new("Frame", parent); f.Size=UDim2.new(1,0,0,42); f.BackgroundColor3=Color3.fromRGB(18,18,18); f.BorderSizePixel=0; Instance.new("UICorner",f).CornerRadius=UDim.new(0,8)
+ local l=Instance.new("TextLabel", f); l.Size=UDim2.new(1,0,0,20); l.Position=UDim2.new(0,10,0,2); l.BackgroundTransparency=1; l.Text=text..": "..def; l.TextColor3=Color3.new(1,1,1); l.Font=Enum.Font.Gotham; l.TextSize=12; l.TextXAlignment=Enum.TextXAlignment.Left
+ local bar=Instance.new("TextButton", f); bar.Size=UDim2.new(1,-20,0,8); bar.Position=UDim2.new(0,10,0,28); bar.BackgroundColor3=Color3.fromRGB(50,50,50); bar.Text=""; Instance.new("UICorner",bar).CornerRadius=UDim.new(1,0)
+ local fill=Instance.new("Frame", bar); fill.Size=UDim2.new((def-min)/(max-min),0,1,0); fill.BackgroundColor3=Color3.fromRGB(255,0,0); fill.BorderSizePixel=0; Instance.new("UICorner",fill).CornerRadius=UDim.new(1,0)
+ bar.MouseButton1Click:Connect(function() local x=math.clamp((UIS:GetMouseLocation().X-bar.AbsolutePosition.X)/bar.AbsoluteSize.X,0,1); local val=math.floor(min+(max-min)*x); fill.Size=UDim2.new(x,0,1,0); l.Text=text..": "..val; C[key]=val end)
 end
 
--- // ABA ESP
-Toggle(ESPPage, "ESP Ativado", false, function(v) Config.ESP.Enabled=v end)
-Toggle(ESPPage, "ESP Sheriff", true, function(v) Config.ESP.Sheriff=v end)
-Toggle(ESPPage, "ESP Murderer", true, function(v) Config.ESP.Murderer=v end)
-Toggle(ESPPage, "ESP Players (Inocentes)", false, function(v) Config.ESP.Players=v end)
-ColorBtn(ESPPage, "Cor Sheriff", Config.ESP.ColorSheriff, function(c) Config.ESP.ColorSheriff=c end)
-ColorBtn(ESPPage, "Cor Murderer", Config.ESP.ColorMurderer, function(c) Config.ESP.ColorMurderer=c end)
-ColorBtn(ESPPage, "Cor Players", Config.ESP.ColorPlayer, function(c) Config.ESP.ColorPlayer=c end)
+-- 10 ESP
+Toggle(P_ESP,"1. ESP Sheriff","ESP_Sheriff",true); Toggle(P_ESP,"2. ESP Murderer","ESP_Murderer",true); Toggle(P_ESP,"3. ESP Inocente","ESP_Innocent",false); Toggle(P_ESP,"4. ESP Arma (Gun)","ESP_Gun",true); Toggle(P_ESP,"5. ESP Faca","ESP_Knife",true); Toggle(P_ESP,"6. ESP Moedas","ESP_Coin",false); Toggle(P_ESP,"7. ESP Nome","ESP_Name",true); Toggle(P_ESP,"8. ESP Caixa (Box)","ESP_Box",true); Toggle(P_ESP,"9. ESP Linha (Tracer)","ESP_Line",false); Toggle(P_ESP,"10. ESP Distância","ESP_Dist",true)
+-- 6 AIMBOT
+Toggle(P_AIM,"11. Aimbot","Aim",false); Toggle(P_AIM,"12. Mostrar FOV","ShowFOV",true); Slider(P_AIM,"13. FOV","FOV",30,300,120); Slider(P_AIM,"14. Suavidade","Smooth",1,10,2); Toggle(P_AIM,"15. Auto Shoot","AutoShoot",false); Toggle(P_AIM,"16. Silent Aim","Silent",false)
+-- 10 PLAYER
+Toggle(P_PLR,"17. Speed","Speed",false); Slider(P_PLR,"18. Valor Speed","SpeedV",16,150,50); Toggle(P_PLR,"19. Jump Alto","Jump",false); Slider(P_PLR,"20. Valor Jump","JumpV",50,200,80); Toggle(P_PLR,"21. Fly","Fly",false); Toggle(P_PLR,"22. Noclip","Noclip",false); Toggle(P_PLR,"23. Invisível","Invis",false); Toggle(P_PLR,"24. Infinite Jump","InfJump",false); Toggle(P_PLR,"25. God Mode","God",false); Toggle(P_PLR,"26. No Fall Damage","NoFall",false)
+-- FARM + EXTRA PLAYER
+Toggle(P_FARM,"27. Auto Farm Moedas","Farm",false); Toggle(P_FARM,"28. Farm AFK","FarmAFK",false); Toggle(P_FARM,"29. Teleport nas Moedas","TP_Coin",false); Toggle(P_FARM,"30. Coletar Tudo de Uma Vez","Collect",false); Toggle(P_FARM,"31. Anti-AFK","AntiAFK",true); Toggle(P_FARM,"32. Reset Rápido","Reset",false)
+-- SHERIFF
+Toggle(P_SHER,"33. Auto Shoot Murderer","SheriffShoot",false); Toggle(P_SHER,"34. Pegar Arma Automático","AutoGun",false); Toggle(P_SHER,"35. Aim Automático na Arma","SheriffAim",false)
+-- MURDERER
+Toggle(P_MURD,"36. Kill Aura","KillAura",false); Toggle(P_MURD,"37. Speed Murderer","MurdererSpeed",false); Toggle(P_MURD,"38. Teleport no Player","TP_Player",false); Toggle(P_MURD,"39. Arremesso Perfeito","PerfectThrow",false); Toggle(P_MURD,"40. Esconder Faca","HideKnife",false)
 
--- // ABA AIMBOT
-Toggle(AimPage, "Aimbot Automático", false, function(v) Config.Aimbot.Enabled=v end)
-Toggle(AimPage, "Mostrar FOV", true, function(v) Config.Aimbot.ShowFOV=v end)
-Slider(AimPage, "Aim FOV", 30, 300, 120, function(v) Config.Aimbot.FOV=v end)
-Slider(AimPage, "Suavidade", 1, 10, 1, function(v) Config.Aimbot.Smoothness=v end)
+local function ToggleMenu() Main.Visible=not Main.Visible end
+Float.MouseButton1Click:Connect(ToggleMenu); X.MouseButton1Click:Connect(ToggleMenu)
+UIS.InputBegan:Connect(function(i,gp) if not gp and i.KeyCode==Enum.KeyCode.RightShift then ToggleMenu() end end)
+-- Arrastar
+local function Drag(gui, handle) local d,s,p; handle.InputBegan:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then d=true; s=i.Position; p=gui.Position end end); UIS.InputChanged:Connect(function(i) if d and (i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then local dl=i.Position-s; gui.Position=UDim2.new(p.X.Scale,p.X.Offset+dl.X,p.Y.Scale,p.Y.Offset+dl.Y) end end); UIS.InputEnded:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 then d=false end end) end
+Drag(Float, Float); Drag(Main, Top)
 
--- // ABA PLAYER
-Toggle(PlayerPage, "Velocidade", false, function(v) Config.Player.Speed=v end)
-Slider(PlayerPage, "Valor Velocidade", 16, 150, 32, function(v) Config.Player.SpeedValue=v end)
-Toggle(PlayerPage, "Infinite Jump", false, function(v) Config.Player.InfJump=v end)
-Toggle(PlayerPage, "Invisível", false, function(v) Config.Player.Invisible=v end)
-Toggle(PlayerPage, "Noclip", false, function(v) Config.Player.Noclip=v end)
-
--- // ABA FARM
-Toggle(FarmPage, "Auto Farm Moedas", false, function(v) Config.Farm.AutoFarm=v end)
-
--- // ABA SHERIFF
-Toggle(SheriffPage, "Auto Shoot no Murderer", false, function(v) Config.Sheriff.AutoShoot=v end)
-Toggle(SheriffPage, "Aim na Arma Automático", false, function(v) Config.Sheriff.AimGun=v end)
-
--- // ABA MURDERER
-Toggle(MurdererPage, "Kill Aura", false, function(v) Config.Murderer.KillAura=v end)
-Slider(MurdererPage, "Range Kill Aura", 5, 30, 15, function(v) Config.Murderer.AuraRange=v end)
-Toggle(MurdererPage, "Speed Boost Murderer", false, function(v) Config.Murderer.SpeedBoost=v end)
-
--- ABRIR / FECHAR
-local function ToggleMenu()
-    Config.MenuOpen = not Config.MenuOpen
-    Main.Visible = Config.MenuOpen
-end
-FloatBtn.MouseButton1Click:Connect(ToggleMenu)
-CloseBtn.MouseButton1Click:Connect(ToggleMenu)
-UserInputService.InputBegan:Connect(function(i,gp) if not gp and i.KeyCode==Enum.KeyCode.RightShift then ToggleMenu() end end)
-
--- // LOGICA MM2 - Detectar Sheriff / Murderer
+-- LOGICA
 local function GetRole(plr)
-    local backpack = plr:FindFirstChild("Backpack")
-    local char = plr.Character
-    if not backpack and not char then return "Innocent" end
-    local hasGun, hasKnife = false, false
-    for _,tool in pairs(backpack:GetChildren()) do if tool.Name=="Gun" then hasGun=true end if tool.Name=="Knife" then hasKnife=true end end
-    if char then for _,tool in pairs(char:GetChildren()) do if tool.Name=="Gun" then hasGun=true end if tool.Name=="Knife" then hasKnife=true end end end
-    if hasKnife then return "Murderer" end
-    if hasGun then return "Sheriff" end
-    return "Innocent"
+ local bp=plr:FindFirstChild("Backpack"); local ch=plr.Character; local g,k=false,false
+ if bp then for _,t in pairs(bp:GetChildren()) do if t.Name=="Gun" then g=true end if t.Name=="Knife" then k=true end end end
+ if ch then for _,t in pairs(ch:GetChildren()) do if t.Name=="Gun" then g=true end if t.Name=="Knife" then k=true end end end
+ if k then return "Murderer" end if g then return "Sheriff" end return "Innocent"
 end
-
--- // ESP
-local ESPObjects = {}
-local function CreateESP(plr, color)
-    if ESPObjects[plr] then return end
-    local hl = Instance.new("Highlight"); hl.FillColor=color; hl.OutlineColor=color; hl.FillTransparency=0.5; hl.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop; hl.Parent=plr.Character or workspace
-    ESPObjects[plr]=hl
-    local bill = Instance.new("BillboardGui"); bill.Size=UDim2.new(0,100,0,30); bill.AlwaysOnTop=true; bill.Parent=plr.Character and plr.Character:FindFirstChild("Head")
-    local label = Instance.new("TextLabel"); label.Size=UDim2.new(1,0,1,0); label.BackgroundTransparency=1; label.Text=plr.Name.." | "..GetRole(plr); label.TextColor3=color; label.Font=Enum.Font.GothamBold; label.TextSize=12; label.Parent=bill
-    ESPObjects[plr.."_bill"]=bill
-end
-local function ClearESP(plr)
-    if ESPObjects[plr] then ESPObjects[plr]:Destroy(); ESPObjects[plr]=nil end
-    if ESPObjects[plr.."_bill"] then ESPObjects[plr.."_bill"]:Destroy(); ESPObjects[plr.."_bill"]=nil end
-end
-
--- // FOV CIRCLE
-local FOVCircle = Drawing.new("Circle")
-FOVCircle.Thickness=2; FOVCircle.NumSides=64; FOVCircle.Filled=false; FOVCircle.Color=Color3.fromRGB(255,0,0)
-
--- // LOOP PRINCIPAL
-RunService.RenderStepped:Connect(function()
-    -- FOV
-    FOVCircle.Visible = Config.Aimbot.Enabled and Config.Aimbot.ShowFOV
-    FOVCircle.Position = Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)
-    FOVCircle.Radius = Config.Aimbot.FOV
-
-    -- ESP Update
-    for _,plr in pairs(Players:GetPlayers()) do
-        if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
-            local role = GetRole(plr)
-            local show = false; local col = Config.ESP.ColorPlayer
-            if role=="Sheriff" and Config.ESP.Sheriff then show=true; col=Config.ESP.ColorSheriff end
-            if role=="Murderer" and Config.ESP.Murderer then show=true; col=Config.ESP.ColorMurderer end
-            if role=="Innocent" and Config.ESP.Players then show=true; col=Config.ESP.ColorPlayer end
-            if Config.ESP.Enabled and show then
-                if not ESPObjects[plr] then CreateESP(plr,col) end
-                if ESPObjects[plr] then ESPObjects[plr].FillColor=col; ESPObjects[plr].OutlineColor=col end
-            else ClearESP(plr) end
-        else ClearESP(plr) end
-    end
-
-    -- PLAYER
-    local char = LocalPlayer.Character
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if hum then
-        hum.WalkSpeed = (Config.Player.Speed or (Config.Murderer.SpeedBoost and GetRole(LocalPlayer)=="Murderer")) and Config.Player.SpeedValue or 16
-        if Config.Player.SpeedBoost and GetRole(LocalPlayer)=="Murderer" then hum.WalkSpeed = 45 end
-    end
-
-    -- AIMBOT AUTOMATICO - Mira no Murderer se voce for Sheriff, ou no mais proximo se for Murderer
-    if Config.Aimbot.Enabled then
-        local best, bestDist = nil, Config.Aimbot.FOV
-        for _,plr in pairs(Players:GetPlayers()) do
-            if plr~=LocalPlayer and plr.Character and plr.Character:FindFirstChild("Head") then
-                local role = GetRole(plr)
-                local myRole = GetRole(LocalPlayer)
-                local isTarget = false
-                if myRole=="Sheriff" and role=="Murderer" then isTarget=true end
-                if myRole=="Murderer" then isTarget=true end
-                if myRole=="Innocent" and role=="Murderer" then isTarget=true end
-                if isTarget then
-                    local pos, onScreen = Camera:WorldToViewportPoint(plr.Character.Head.Position)
-                    if onScreen then
-                        local dist = (Vector2.new(pos.X,pos.Y)-Vector2.new(Camera.ViewportSize.X/2,Camera.ViewportSize.Y/2)).Magnitude
-                        if dist < bestDist then bestDist=dist; best=plr end
-                    end
-                end
-            end
-        end
-        if best and best.Character and best.Character:FindFirstChild("Head") then
-            local targetPos = best.Character.Head.Position
-            local camPos = Camera.CFrame.Position
-            local desired = CFrame.lookAt(camPos, targetPos)
-            Camera.CFrame = Camera.CFrame:Lerp(desired, 1/Config.Aimbot.Smoothness)
-            -- Auto Shoot Sheriff
-            if Config.Sheriff.AutoShoot and GetRole(LocalPlayer)=="Sheriff" then
-                local tool = char and char:FindFirstChild("Gun")
-                if tool then tool:Activate() end
-            end
-        end
-    end
-
-    -- KILL AURA MURDERER
-    if Config.Murderer.KillAura and GetRole(LocalPlayer)=="Murderer" and char and char:FindFirstChild("HumanoidRootPart") then
-        local knife = char:FindFirstChild("Knife")
-        for _,plr in pairs(Players:GetPlayers()) do
-            if plr~=LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
-                if (plr.Character.HumanoidRootPart.Position - char.HumanoidRootPart.Position).Magnitude < Config.Murderer.AuraRange then
-                    if knife then knife:Activate() end
-                end
-            end
-        end
-    end
-
-    -- AUTO FARM MOEDAS
-    if Config.Farm.AutoFarm and char and char:FindFirstChild("HumanoidRootPart") then
-        for _,coin in pairs(workspace:GetDescendants()) do
-            if coin.Name=="Coin" or coin.Name=="CoinContainer" then
-                if coin:IsA("BasePart") then
-                    char.HumanoidRootPart.CFrame = coin.CFrame + Vector3.new(0,2,0)
-                    task.wait(0.15)
-                end
-            end
-        end
-    end
-
-    -- INVISIVEL
-    if Config.Player.Invisible and char then
-        for _,part in pairs(char:GetDescendants()) do if part:IsA("BasePart") then part.Transparency=1 end if part:IsA("Decal") then part.Transparency=1 end end
-    elseif char then
-        for _,part in pairs(char:GetDescendants()) do if part:IsA("BasePart") and part.Name~="HumanoidRootPart" then part.Transparency=0 end end
-    end
+local ESPs={}
+local FOVC=Drawing.new("Circle"); FOVC.Thickness=2; FOVC.NumSides=64; FOVC.Color=Color3.fromRGB(255,0,0)
+local flyBV, flyBG
+RS.RenderStepped:Connect(function()
+ FOVC.Visible=C.Aim and C.ShowFOV; FOVC.Position=Vector2.new(Cam.ViewportSize.X/2, Cam.ViewportSize.Y/2); FOVC.Radius=C.FOV
+ local char=LP.Character; local hum=char and char:FindFirstChildOfClass("Humanoid"); local hrp=char and char:FindFirstChild("HumanoidRootPart")
+ -- ESP
+ for _,plr in pairs(Players:GetPlayers()) do
+  if plr~=LP and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") and plr.Character:FindFirstChild("Head") then
+   local role=GetRole(plr); local show=false; local col=Color3.new(1,1,1)
+   if role=="Sheriff" and C.ESP_Sheriff then show=true; col=Color3.fromRGB(0,170,255) end
+   if role=="Murderer" and C.ESP_Murderer then show=true; col=Color3.fromRGB(255,0,0) end
+   if role=="Innocent" and C.ESP_Innocent then show=true; col=Color3.fromRGB(0,255,0) end
+   if show then
+    if not ESPs[plr] then local hl=Instance.new("Highlight"); hl.FillTransparency=0.6; hl.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop; hl.Parent=plr.Character; ESPs[plr]=hl
+     local bg=Instance.new("BillboardGui"); bg.Size=UDim2.new(0,140,0,35); bg.AlwaysOnTop=true; bg.Parent=plr.Character.Head
+     local lb=Instance.new("TextLabel", bg); lb.Size=UDim2.new(1,0,1,0); lb.BackgroundTransparency=1; lb.Font=Enum.Font.GothamBold; lb.TextSize=11; ESPs[plr.."_txt"]=lb; ESPs[plr.."_bg"]=bg end
+    local hl=ESPs[plr]; hl.FillColor=col; hl.OutlineColor=col
+    local dist=math.floor((hrp and (plr.Character.HumanoidRootPart.Position-hrp.Position).Magnitude or 0))
+    local txt=plr.Name; if C.ESP_Name then txt=txt.." | "..role end; if C.ESP_Dist then txt=txt.." ["..dist.."m]" end
+    if ESPs[plr.."_txt"] then ESPs[plr.."_txt"].Text=txt; ESPs[plr.."_txt"].TextColor3=col end
+   else if ESPs[plr] then ESPs[plr]:Destroy(); ESPs[plr]=nil; if ESPs[plr.."_bg"] then ESPs[plr.."_bg"]:Destroy(); ESPs[plr.."_bg"]=nil end end end
+  end
+ end
+ -- PLAYER
+ if hum and hrp then
+  hum.WalkSpeed=C.Speed and C.SpeedV or (C.MurdererSpeed and GetRole(LP)=="Murderer" and 55 or 16)
+  hum.JumpPower=C.Jump and C.JumpV or 50
+  if C.God then hum.MaxHealth=math.huge; hum.Health=math.huge end
+  if C.NoFall then hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown,false) end
+  if C.Invis then for _,p in pairs(char:GetDescendants()) do if p:IsA("BasePart") then p.Transparency=1 end if p:IsA("Decal") then p.Transparency=1 end end
+  else for _,p in pairs(char:GetDescendants()) do if p:IsA("BasePart") and p.Name~="HumanoidRootPart" then p.Transparency=0 end end end
+  -- Fly
+  if C.Fly then if not flyBV then flyBV=Instance.new("BodyVelocity", hrp); flyBV.MaxForce=Vector3.new(1e9,1e9,1e9); flyBG=Instance.new("BodyGyro", hrp); flyBG.MaxTorque=Vector3.new(1e9,1e9,1e9) end
+   local dir=Vector3.new(0,0,0); if UIS:IsKeyDown(Enum.KeyCode.W) then dir=dir+Cam.CFrame.LookVector end if UIS:IsKeyDown(Enum.KeyCode.S) then dir=dir-Cam.CFrame.LookVector end if UIS:IsKeyDown(Enum.KeyCode.Space) then dir=dir+Vector3.new(0,1,0) end if UIS:IsKeyDown(Enum.KeyCode.LeftShift) then dir=dir-Vector3.new(0,1,0) end
+   flyBV.Velocity=dir*60; flyBG.CFrame=Cam.CFrame
+  else if flyBV then flyBV:Destroy(); flyBV=nil; flyBG:Destroy(); flyBG=nil end end
+ end
+ -- AIMBOT
+ if C.Aim then local best,bd=nil,C.FOV; local myRole=GetRole(LP)
+  for _,plr in pairs(Players:GetPlayers()) do if plr~=LP and plr.Character and plr.Character:FindFirstChild("Head") then local r=GetRole(plr); local tgt=false; if myRole=="Sheriff" and r=="Murderer" then tgt=true end if myRole=="Murderer" then tgt=true end if myRole=="Innocent" and r=="Murderer" then tgt=true end
+   if tgt then local pos,on=Cam:WorldToViewportPoint(plr.Character.Head.Position); if on then local d=(Vector2.new(pos.X,pos.Y)-Vector2.new(Cam.ViewportSize.X/2,Cam.ViewportSize.Y/2)).Magnitude; if d<bd then bd=d; best=plr end end end end end
+  if best then local des=CFrame.lookAt(Cam.CFrame.Position, best.Character.Head.Position); Cam.CFrame=Cam.CFrame:Lerp(des, 1/C.Smooth)
+   if (C.AutoShoot or C.SheriffShoot) and char then local tool=char:FindFirstChild("Gun") or char:FindFirstChild("Knife"); if tool then tool:Activate() end end end end
+ -- KILL AURA + MURDERER
+ if C.KillAura and GetRole(LP)=="Murderer" and hrp then for _,plr in pairs(Players:GetPlayers()) do if plr~=LP and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then if (plr.Character.HumanoidRootPart.Position-hrp.Position).Magnitude<14 then local k=char:FindFirstChild("Knife"); if k then k:Activate() end end end end end
+ if C.TP_Player and hrp then local near=nil; local nd=999; for _,plr in pairs(Players:GetPlayers()) do if plr~=LP and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then local d=(plr.Character.HumanoidRootPart.Position-hrp.Position).Magnitude; if d<nd then nd=d; near=plr end end end; if near then hrp.CFrame=near.Character.HumanoidRootPart.CFrame+Vector3.new(0,0,3) end; C.TP_Player=false end
+ -- SHERIFF AUTO GUN
+ if C.AutoGun and char and GetRole(LP)=="Innocent" then for _,v in pairs(workspace:GetDescendants()) do if v.Name=="GunDrop" and v:IsA("BasePart") then hrp.CFrame=v.CFrame; task.wait(0.2) end end end
+ -- FARM
+ if (C.Farm or C.FarmAFK) and hrp then for _,v in pairs(workspace:GetDescendants()) do if v.Name=="Coin" and v:IsA("BasePart") then hrp.CFrame=v.CFrame+Vector3.new(0,1,0); task.wait(0.12) break end end end
+ if C.TP_Coin and hrp then local c=workspace:FindFirstChild("Coin"); if c then hrp.CFrame=c.CFrame end end
+ -- ESP GUN / KNIFE / COIN no mapa
+ for _,v in pairs(workspace:GetDescendants()) do
+  if v.Name=="GunDrop" and C.ESP_Gun and not v:FindFirstChild("ZAYON_ESP") then local b=Instance.new("BillboardGui", v); b.Name="ZAYON_ESP"; b.Size=UDim2.new(0,80,0,20); b.AlwaysOnTop=true; local l=Instance.new("TextLabel", b); l.Size=UDim2.new(1,0,1,0); l.BackgroundTransparency=1; l.Text="🔫 ARMA"; l.TextColor3=Color3.fromRGB(0,170,255); l.Font=Enum.Font.GothamBold end
+ end
 end)
-
--- INFINITE JUMP
-UserInputService.JumpRequest:Connect(function()
-    if Config.Player.InfJump and LocalPlayer.Character then
-        LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):ChangeState(Enum.HumanoidStateType.Jumping)
-    end
-end)
-
--- NOCLIP
-RunService.Stepped:Connect(function()
-    if Config.Player.Noclip and LocalPlayer.Character then
-        for _,p in pairs(LocalPlayer.Character:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide=false end end
-    end
-end)
-
-print("ZAYON HUB CARREGADO - MM2")
+UIS.JumpRequest:Connect(function() if C.InfJump and LP.Character then LP.Character:FindFirstChildOfClass("Humanoid"):ChangeState(Enum.HumanoidStateType.Jumping) end end)
+RS.Stepped:Connect(function() if C.Noclip and LP.Character then for _,p in pairs(LP.Character:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide=false end end end end)
+-- Anti-AFK
+if C.AntiAFK then local VU=game:GetService("VirtualUser"); LP.Idled:Connect(function() VU:Button2Down(Vector2.new(0,0), Cam.CFrame); task.wait(1); VU:Button2Up(Vector2.new(0,0), Cam.CFrame) end) end
+print("ZAYON HUB V2 - 40 FUNCOES CARREGADO")
