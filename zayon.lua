@@ -1,34 +1,48 @@
---// ZAYON HUB V13 FINAL TESTADO | TUDO FUNCIONANDO
+--// ZAYON HUB | FINAL PRONTO | COM KEY | KEY SALVA | TUDO FUNCIONANDO
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
 local Camera = workspace.CurrentCamera
 local LP = Players.LocalPlayer
-local STATIC = {["ZAYON-PRO"]=true,["ZAYON-VIP"]=true,["ZAYON-2026"]=true,["ZAYON-ADMIN"]=true}
+local KEYS_URL = "https://raw.githubusercontent.com/voidzorew-create/ZAYON-KEYS/main/keys.txt"
+local DISCORD_LINK = "https://discord.gg/uappCwuAyn"
+local KEY_FILE = "ZAYON_KEY_SALVA.txt"
+local STATIC_KEYS = {["ZAYON-PRO"]=true}
 local function GetKeys()
-    local t={}; for k,v in pairs(STATIC) do t[k]=v end
-    local ok,txt = pcall(function() return game:HttpGet("https://raw.githubusercontent.com/voidzorew-create/ZAYON-KEYS/main/keys.txt") end)
+    local t={}; for k,v in pairs(STATIC_KEYS) do t[k]=v end
+    local ok,txt = pcall(function() return game:HttpGet(KEYS_URL) end)
     if ok and txt then for l in txt:gmatch("[^\r\n]+") do local c=l:gsub("%s+",""):upper(); if c~="" then t[c]=true end end end
     return t
 end
+local function SaveKey(k) pcall(function() if writefile then writefile(KEY_FILE,k) end end); getgenv().ZAYON_SAVED_KEY=k end
+local function GetSavedKey()
+    if getgenv().ZAYON_SAVED_KEY then return getgenv().ZAYON_SAVED_KEY end
+    local ok,txt = pcall(function() if readfile then return readfile(KEY_FILE) end return nil end)
+    if ok and txt then return txt:gsub("%s+",""):upper() end
+    return nil
+end
+local function ClearKey() pcall(function() if delfile then delfile(KEY_FILE) end end); getgenv().ZAYON_SAVED_KEY=nil end
 if game.CoreGui:FindFirstChild("ZAYON_HUB") then game.CoreGui.ZAYON_HUB:Destroy() end
 if game.CoreGui:FindFirstChild("ZAYON_KEY") then game.CoreGui.ZAYON_KEY:Destroy() end
-local KG = Instance.new("ScreenGui"); KG.Name="ZAYON_KEY"; KG.ResetOnSpawn=false; KG.Parent=game.CoreGui
-local KF = Instance.new("Frame"); KF.Size=UDim2.new(0,400,0,320); KF.Position=UDim2.new(0.5,-200,0.5,-160); KF.BackgroundColor3=Color3.fromRGB(255,255,255); KF.Parent=KG
+local KG = Instance.new("ScreenGui"); KG.Name="ZAYON_KEY"; KG.ResetOnSpawn=false; KG.Parent=game.CoreGui; KG.IgnoreGuiInset=true
+local KF = Instance.new("Frame"); KF.Size=UDim2.new(0,400,0,340); KF.Position=UDim2.new(0.5,-200,0.5,-170); KF.BackgroundColor3=Color3.fromRGB(255,255,255); KF.Parent=KG; KF.Active=true; KF.Draggable=true
 Instance.new("UICorner",KF).CornerRadius=UDim.new(0,18)
 local KS=Instance.new("UIStroke",KF); KS.Color=Color3.fromRGB(0,200,255); KS.Thickness=3
 local function TL(p,txt,s,y,c) local l=Instance.new("TextLabel"); l.Size=UDim2.new(1,0,0,s); l.Position=UDim2.new(0,0,0,y); l.BackgroundTransparency=1; l.Text=txt; l.Font=Enum.Font.GothamBlack; l.TextSize=s; l.TextColor3=c; l.Parent=p; return l end
-TL(KF,"ZAYON HUB",32,18,Color3.fromRGB(0,180,255))
-TL(KF,"FINAL | V13 | TUDO FUNCIONANDO",13,62,Color3.fromRGB(100,100,100))
-TL(KF,"★ TESTADO 100% ★",11,80,Color3.fromRGB(0,200,100))
-local KBox=Instance.new("TextBox"); KBox.Size=UDim2.new(1,-40,0,48); KBox.Position=UDim2.new(0,20,0,110); KBox.BackgroundColor3=Color3.fromRGB(240,240,240); KBox.PlaceholderText="Cole sua Key..."; KBox.Text=""; KBox.Font=Enum.Font.GothamBold; KBox.TextSize=14; KBox.Parent=KF
+TL(KF,"ZAYON HUB",32,15,Color3.fromRGB(0,180,255))
+TL(KF,"MM2 • PREMIUM",13,58,Color3.fromRGB(100,100,100))
+TL(KF,"★ KEY SALVA AUTOMATICO ★",11,76,Color3.fromRGB(0,200,100))
+local KBox=Instance.new("TextBox"); KBox.Size=UDim2.new(1,-40,0,48); KBox.Position=UDim2.new(0,20,0,105); KBox.BackgroundColor3=Color3.fromRGB(240,240,240); KBox.PlaceholderText="Cole sua Key..."; KBox.Text=""; KBox.Font=Enum.Font.GothamBold; KBox.TextSize=14; KBox.Parent=KF
 Instance.new("UICorner",KBox).CornerRadius=UDim.new(0,12)
-local KSt=Instance.new("TextLabel"); KSt.Size=UDim2.new(1,-40,0,25); KSt.Position=UDim2.new(0,20,0,165); KSt.BackgroundTransparency=1; KSt.Text=""; KSt.Font=Enum.Font.GothamBold; KSt.TextSize=13; KSt.Parent=KF
-local KB=Instance.new("TextButton"); KB.Size=UDim2.new(1,-40,0,48); KB.Position=UDim2.new(0,20,0,195); KB.BackgroundColor3=Color3.fromRGB(0,200,255); KB.Text="ENTRAR"; KB.TextColor3=Color3.new(1,1,1); KB.Font=Enum.Font.GothamBlack; KB.TextSize=16; KB.Parent=KF
+local KSt=Instance.new("TextLabel"); KSt.Size=UDim2.new(1,-40,0,25); KSt.Position=UDim2.new(0,20,0,158); KSt.BackgroundTransparency=1; KSt.Text=""; KSt.Font=Enum.Font.GothamBold; KSt.TextSize=13; KSt.Parent=KF
+local KB=Instance.new("TextButton"); KB.Size=UDim2.new(1,-40,0,48); KB.Position=UDim2.new(0,20,0,188); KB.BackgroundColor3=Color3.fromRGB(0,200,255); KB.Text="ENTRAR • SALVAR KEY"; KB.TextColor3=Color3.new(1,1,1); KB.Font=Enum.Font.GothamBlack; KB.TextSize=15; KB.Parent=KF
 Instance.new("UICorner",KB).CornerRadius=UDim.new(0,12)
-local Buy=Instance.new("TextButton"); Buy.Size=UDim2.new(1,-40,0,36); Buy.Position=UDim2.new(0,20,0,255); Buy.BackgroundColor3=Color3.fromRGB(0,200,100); Buy.Text="COMPRAR KEY"; Buy.TextColor3=Color3.new(1,1,1); Buy.Font=Enum.Font.GothamBlack; Buy.TextSize=14; Buy.Parent=KF
+local Buy=Instance.new("TextButton"); Buy.Size=UDim2.new(1,-40,0,36); Buy.Position=UDim2.new(0,20,0,248); Buy.BackgroundColor3=Color3.fromRGB(0,200,100); Buy.Text="COMPRAR KEY"; Buy.TextColor3=Color3.new(1,1,1); Buy.Font=Enum.Font.GothamBlack; Buy.TextSize=14; Buy.Parent=KF
 Instance.new("UICorner",Buy).CornerRadius=UDim.new(0,10)
-Buy.MouseButton1Click:Connect(function() setclipboard("https://discord.gg/uappCwuAyn"); KSt.Text="Link copiado!"; KSt.TextColor3=Color3.fromRGB(0,200,100) end)
+local ClearBtn=Instance.new("TextButton"); ClearBtn.Size=UDim2.new(1,-40,0,28); ClearBtn.Position=UDim2.new(0,20,0,292); ClearBtn.BackgroundColor3=Color3.fromRGB(255,80,80); ClearBtn.Text="APAGAR KEY SALVA"; ClearBtn.TextColor3=Color3.new(1,1,1); ClearBtn.Font=Enum.Font.GothamBold; ClearBtn.TextSize=12; ClearBtn.Parent=KF
+Instance.new("UICorner",ClearBtn).CornerRadius=UDim.new(0,8)
+Buy.MouseButton1Click:Connect(function() setclipboard(DISCORD_LINK); KSt.Text="Link copiado!"; KSt.TextColor3=Color3.fromRGB(0,200,100) end)
+ClearBtn.MouseButton1Click:Connect(function() ClearKey(); KBox.Text=""; KSt.Text="Key salva apagada!"; KSt.TextColor3=Color3.fromRGB(255,0,0) end)
 local function LoadHub()
 KG:Destroy()
 getgenv().ZAYON=getgenv().ZAYON or {
@@ -43,22 +57,23 @@ MurdererAura=false,MurdererKillAll=false,MurdererSpeed=false,MurdererInvisible=f
 MenuColor=Color3.fromRGB(0,200,255),
 }
 local C=getgenv().ZAYON
-local Gui=Instance.new("ScreenGui"); Gui.Name="ZAYON_HUB"; Gui.ResetOnSpawn=false; Gui.Parent=game.CoreGui
-local Float=Instance.new("TextButton"); Float.Size=UDim2.new(0,55,0,55); Float.Position=UDim2.new(0,20,0.4,0); Float.BackgroundColor3=Color3.new(1,1,1); Float.Text="Z"; Float.TextColor3=C.MenuColor; Float.Font=Enum.Font.GothamBlack; Float.TextSize=30; Float.Parent=Gui
+local Gui=Instance.new("ScreenGui"); Gui.Name="ZAYON_HUB"; Gui.ResetOnSpawn=false; Gui.Parent=game.CoreGui; Gui.IgnoreGuiInset=true
+local Float=Instance.new("TextButton"); Float.Size=UDim2.new(0,55,0,55); Float.Position=UDim2.new(0,20,0.5,0); Float.BackgroundColor3=Color3.new(1,1,1); Float.Text="Z"; Float.TextColor3=C.MenuColor; Float.Font=Enum.Font.GothamBlack; Float.TextSize=30; Float.Parent=Gui
 Instance.new("UICorner",Float).CornerRadius=UDim.new(1,0)
 local FS=Instance.new("UIStroke",Float); FS.Color=C.MenuColor; FS.Thickness=3
-local Main=Instance.new("Frame"); Main.Size=UDim2.new(0,620,0,440); Main.Position=UDim2.new(0.5,-310,0.5,-220); Main.BackgroundColor3=Color3.new(1,1,1); Main.Parent=Gui
+local Main=Instance.new("Frame"); Main.Size=UDim2.new(0,600,0,410); Main.Position=UDim2.new(0.5,-300,0.5,-180); Main.BackgroundColor3=Color3.new(1,1,1); Main.Parent=Gui; Main.Active=true; Main.Draggable=true
 Instance.new("UICorner",Main).CornerRadius=UDim.new(0,16)
 local MS=Instance.new("UIStroke",Main); MS.Color=C.MenuColor; MS.Thickness=3
-local Top=Instance.new("Frame"); Top.Size=UDim2.new(1,0,0,50); Top.BackgroundColor3=Color3.fromRGB(240,250,255); Top.Parent=Main
-local Title=Instance.new("TextLabel"); Title.Size=UDim2.new(1,-140,1,0); Title.Position=UDim2.new(0,15,0,0); Title.BackgroundTransparency=1; Title.Text="ZAYON HUB | V13 FINAL"; Title.TextColor3=C.MenuColor; Title.Font=Enum.Font.GothamBlack; Title.TextSize=18; Title.TextXAlignment=Enum.TextXAlignment.Left; Title.Parent=Top
-local Close=Instance.new("TextButton"); Close.Size=UDim2.new(0,32,0,32); Close.Position=UDim2.new(1,-40,0,9); Close.Text="X"; Close.BackgroundColor3=Color3.fromRGB(255,80,80); Close.TextColor3=Color3.new(1,1,1); Close.Font=Enum.Font.GothamBold; Close.TextSize=16; Close.Parent=Top
+local Top=Instance.new("Frame"); Top.Size=UDim2.new(1,0,0,48); Top.BackgroundColor3=Color3.fromRGB(240,250,255); Top.BorderSizePixel=0; Top.Parent=Main
+Instance.new("UICorner",Top).CornerRadius=UDim.new(0,16)
+local Title=Instance.new("TextLabel"); Title.Size=UDim2.new(1,-55,1,0); Title.Position=UDim2.new(0,12,0,0); Title.BackgroundTransparency=1; Title.Text="ZAYON HUB"; Title.TextColor3=C.MenuColor; Title.Font=Enum.Font.GothamBlack; Title.TextSize=18; Title.TextXAlignment=Enum.TextXAlignment.Left; Title.Parent=Top
+local Close=Instance.new("TextButton"); Close.Size=UDim2.new(0,32,0,32); Close.Position=UDim2.new(1,-40,0,8); Close.Text="X"; Close.BackgroundColor3=Color3.fromRGB(255,80,80); Close.TextColor3=Color3.new(1,1,1); Close.Font=Enum.Font.GothamBold; Close.TextSize=16; Close.Parent=Top
 Instance.new("UICorner",Close).CornerRadius=UDim.new(0,8)
-local Tabs=Instance.new("Frame"); Tabs.Size=UDim2.new(0,135,1,-65); Tabs.Position=UDim2.new(0,10,0,60); Tabs.BackgroundTransparency=1; Tabs.Parent=Main
+local Tabs=Instance.new("Frame"); Tabs.Size=UDim2.new(0,135,1,-62); Tabs.Position=UDim2.new(0,10,0,56); Tabs.BackgroundTransparency=1; Tabs.Parent=Main
 local TL2=Instance.new("UIListLayout",Tabs); TL2.Padding=UDim.new(0,5)
-local Pages=Instance.new("Frame"); Pages.Size=UDim2.new(1,-160,1,-65); Pages.Position=UDim2.new(0,150,0,60); Pages.BackgroundColor3=Color3.fromRGB(248,248,248); Pages.Parent=Main
+local Pages=Instance.new("Frame"); Pages.Size=UDim2.new(1,-160,1,-62); Pages.Position=UDim2.new(0,150,0,56); Pages.BackgroundColor3=Color3.fromRGB(248,248,248); Pages.Parent=Main
 Instance.new("UICorner",Pages).CornerRadius=UDim.new(0,12)
-local function MakePage(n) local f=Instance.new("ScrollingFrame"); f.Name=n; f.Size=UDim2.new(1,0,1,0); f.BackgroundTransparency=1; f.ScrollBarThickness=4; f.CanvasSize=UDim2.new(0,0,0,2200); f.Visible=false; f.Parent=Pages; local l=Instance.new("UIListLayout",f); l.Padding=UDim.new(0,8); local p=Instance.new("UIPadding",f); p.PaddingTop=UDim.new(0,10); p.PaddingLeft=UDim.new(0,10); p.PaddingRight=UDim.new(0,10); return f end
+local function MakePage(n) local f=Instance.new("ScrollingFrame"); f.Name=n; f.Size=UDim2.new(1,0,1,0); f.BackgroundTransparency=1; f.ScrollBarThickness=5; f.CanvasSize=UDim2.new(0,0,0,2200); f.Visible=false; f.Parent=Pages; local l=Instance.new("UIListLayout",f); l.Padding=UDim.new(0,8); local p=Instance.new("UIPadding",f); p.PaddingTop=UDim.new(0,10); p.PaddingLeft=UDim.new(0,10); p.PaddingRight=UDim.new(0,10); p.PaddingBottom=UDim.new(0,10); return f end
 local P_Main=MakePage("Main"); local P_ESP=MakePage("ESP"); local P_Aim=MakePage("Aim"); local P_Player=MakePage("Player"); local P_Sheriff=MakePage("Sheriff"); local P_Murderer=MakePage("Murderer"); local P_Farm=MakePage("Farm"); local P_TP=MakePage("TP"); local P_Misc=MakePage("Misc"); local P_Visual=MakePage("Visual"); local P_Cores=MakePage("Cores")
 P_Main.Visible=true
 local function MakeTab(t,p) local b=Instance.new("TextButton"); b.Size=UDim2.new(1,0,0,32); b.BackgroundColor3=Color3.new(1,1,1); b.Text=t; b.Font=Enum.Font.GothamBold; b.TextSize=12; b.Parent=Tabs; Instance.new("UICorner",b).CornerRadius=UDim.new(0,8); local s=Instance.new("UIStroke",b); s.Color=C.MenuColor; s.Thickness=1; b.MouseButton1Click:Connect(function() for _,v in pairs(Pages:GetChildren()) do if v:IsA("ScrollingFrame") then v.Visible=false end end; p.Visible=true end) end
@@ -86,7 +101,7 @@ Label(P_Sheriff,"★ SHERIFFE"); Toggle(P_Sheriff,"Aimbot Sherife",C.SheriffAim,
 Label(P_Murderer,"★ ASSASSINO"); Toggle(P_Murderer,"Kill Aura",C.MurdererAura,function(v) C.MurdererAura=v end); Toggle(P_Murderer,"Kill All",C.MurdererKillAll,function(v) C.MurdererKillAll=v end); Toggle(P_Murderer,"Speed Assassino",C.MurdererSpeed,function(v) C.MurdererSpeed=v end); Toggle(P_Murderer,"Invisivel Assassino",C.MurdererInvisible,function(v) C.MurdererInvisible=v end); Toggle(P_Murderer,"Sem Cooldown",C.MurdererNoCooldown,function(v) C.MurdererNoCooldown=v end); Toggle(P_Murderer,"Silent Kill",C.MurdererSilentKill,function(v) C.MurdererSilentKill=v end); Button(P_Murderer,"TP para Sherife",function() for _,p in pairs(Players:GetPlayers()) do if p~=LP and p.Character and p.Character:FindFirstChild("HumanoidRootPart") and (p.Character:FindFirstChild("Gun") or (p:FindFirstChild("Backpack") and p.Backpack:FindFirstChild("Gun"))) then LP.Character.HumanoidRootPart.CFrame=p.Character.HumanoidRootPart.CFrame+Vector3.new(0,0,2) end end end); Button(P_Murderer,"Matar Todos Agora",function() task.spawn(function() for _,p in pairs(Players:GetPlayers()) do if p~=LP and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then LP.Character.HumanoidRootPart.CFrame=p.Character.HumanoidRootPart.CFrame+Vector3.new(0,0,1.5); task.wait(0.35); mouse1click(); task.wait(0.15) end end end) end); Button(P_Murderer,"Fantasma + Matar Todos",function() C.MurdererInvisible=true; C.MurdererKillAll=true end)
 Label(P_Farm,"★ FARM"); Toggle(P_Farm,"Auto Farm Moedas",C.AutoFarm,function(v) C.AutoFarm=v end); Button(P_Farm,"Coletar Todas Moedas",function() for _,v in pairs(workspace:GetDescendants()) do if v.Name=="Coin" and v:IsA("BasePart") and LP.Character then v.CFrame=LP.Character.HumanoidRootPart.CFrame end end end)
 Label(P_TP,"★ TELEPORT"); Button(P_TP,"TP: Lobby",function() if LP.Character then LP.Character.HumanoidRootPart.CFrame=CFrame.new(0,10,0) end end); Button(P_TP,"TP: Meio do Mapa",function() if LP.Character then LP.Character.HumanoidRootPart.CFrame=CFrame.new(0,20,0) end end); Button(P_TP,"TP: Cima do Mapa",function() if LP.Character then LP.Character.HumanoidRootPart.CFrame=CFrame.new(0,100,0) end end); Button(P_TP,"TP: Fora do Mapa",function() if LP.Character then LP.Character.HumanoidRootPart.CFrame=CFrame.new(200,50,200) end end); Button(P_TP,"TP: Arma",function() for _,v in pairs(workspace:GetDescendants()) do if v.Name=="GunDrop" and v:IsA("BasePart") then LP.Character.HumanoidRootPart.CFrame=v.CFrame+Vector3.new(0,2,0) end end end)
-Label(P_Misc,"★ MISC"); Toggle(P_Misc,"Anti-AFK",C.AntiAFK,function(v) C.AntiAFK=v end); Button(P_Misc,"Rejoin",function() game:GetService("TeleportService"):Teleport(game.PlaceId) end); Button(P_Misc,"Destruir Menu",function() Gui:Destroy() end)
+Label(P_Misc,"★ MISC"); Toggle(P_Misc,"Anti-AFK",C.AntiAFK,function(v) C.AntiAFK=v end); Button(P_Misc,"Sair / Trocar Key",function() ClearKey(); Gui:Destroy(); loadstring(game:HttpGet("https://raw.githubusercontent.com/voidzorew-create/ZAYON-KEYS/main/zayon.lua"))() end); Button(P_Misc,"Rejoin",function() game:GetService("TeleportService"):Teleport(game.PlaceId) end); Button(P_Misc,"Destruir Menu",function() Gui:Destroy() end)
 Label(P_Visual,"★ COR DO MENU"); local function Theme(t,col) local b=Instance.new("TextButton"); b.Size=UDim2.new(1,0,0,38); b.BackgroundColor3=Color3.new(1,1,1); b.Text=t; b.Font=Enum.Font.GothamBold; b.TextSize=13; b.Parent=P_Visual; Instance.new("UICorner",b).CornerRadius=UDim.new(0,8); local s=Instance.new("UIStroke",b); s.Color=col; s.Thickness=2; b.MouseButton1Click:Connect(function() MS.Color=col; FS.Color=col; Float.TextColor3=col; Title.TextColor3=col; C.MenuColor=col; C.FOVColor=col end) end
 Theme("Azul Claro",Color3.fromRGB(0,200,255)); Theme("Vermelho Neon",Color3.fromRGB(255,0,80)); Theme("Roxo Neon",Color3.fromRGB(180,0,255)); Theme("Verde Neon",Color3.fromRGB(0,255,120)); Theme("Rosa Neon",Color3.fromRGB(255,0,180)); Theme("Ouro Premium",Color3.fromRGB(255,200,0))
 local open=true; Float.MouseButton1Click:Connect(function() open=not open; Main.Visible=open end); Close.MouseButton1Click:Connect(function() open=false; Main.Visible=false end)
@@ -116,6 +131,24 @@ if C.ESP_Gun then for _,v in pairs(workspace:GetDescendants()) do if v.Name=="Gu
 if C.Aimbot or C.SheriffAim or C.SilentAim then local best,dist=nil,C.AimFOV; for _,plr in pairs(Players:GetPlayers()) do if plr~=LP and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then if C.AimTarget=="Murderer" and not IsM(plr) then continue end; if C.AimTarget=="Sheriff" and not IsS(plr) then continue end; local part=plr.Character:FindFirstChild(C.AimPart) or plr.Character.HumanoidRootPart; local pred=part.Position + (plr.Character.HumanoidRootPart.Velocity * C.Prediction); local pos,on=Camera:WorldToViewportPoint(pred); if on then if C.WallCheck then local rp=RaycastParams.new(); rp.FilterDescendantsInstances={LP.Character}; local ray=workspace:Raycast(Camera.CFrame.Position,pred-Camera.CFrame.Position,rp); if ray and ray.Instance and not ray.Instance:IsDescendantOf(plr.Character) then continue end end; local m=Vector2.new(pos.X,pos.Y)-Vector2.new(Camera.ViewportSize.X/2,Camera.ViewportSize.Y/2); if m.Magnitude<dist then dist=m.Magnitude; best={plr=plr,pos=pred} end end end end; if best then if C.SilentAim then if UIS:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then Camera.CFrame=CFrame.lookAt(Camera.CFrame.Position,best.pos) end else local targetCF=CFrame.lookAt(Camera.CFrame.Position,best.pos); Camera.CFrame=Camera.CFrame:Lerp(targetCF,C.Smooth) end; if C.Triggerbot or C.SheriffAutoShoot then if dist < 25 then mouse1click() end end end end
 if (C.MurdererAura or C.MurdererKillAll or C.MurdererSilentKill) and IsM(LP) and LP.Character then for _,p in pairs(Players:GetPlayers()) do if p~=LP and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then local d=(p.Character.HumanoidRootPart.Position-LP.Character.HumanoidRootPart.Position).Magnitude; local range=C.MurdererKillAll and 9999 or (C.MurdererSilentKill and 30 or 12); if d<range then if tick()-lastKill>(C.MurdererNoCooldown and 0.1 or 0.4) then lastKill=tick(); LP.Character.HumanoidRootPart.CFrame=p.Character.HumanoidRootPart.CFrame+Vector3.new(0,0,1.5); task.wait(0.1); mouse1click() end end end end end
 end)
-print("ZAYON V13 FINAL CARREGADO")
+print("ZAYON CARREGADO")
 end
-KB.MouseButton1Click:Connect(function() local k=KBox.Text:gsub("%s+",""):upper(); if GetKeys()[k] then KSt.Text="Key correta! Entrando..."; KSt.TextColor3=Color3.fromRGB(0,200,100); task.wait(0.5); LoadHub() else KSt.Text="Key errada!"; KSt.TextColor3=Color3.fromRGB(255,0,0); KBox.Text="" end end)
+local function TryLogin(k)
+    k=k:gsub("%s+",""):upper()
+    if GetKeys()[k] then SaveKey(k); LoadHub(); return true end
+    return false
+end
+KB.MouseButton1Click:Connect(function()
+    local k=KBox.Text:gsub("%s+",""):upper()
+    if TryLogin(k) then KSt.Text="Key correta! Salvando..."; KSt.TextColor3=Color3.fromRGB(0,200,100)
+    else KSt.Text="Key errada!"; KSt.TextColor3=Color3.fromRGB(255,0,0); KBox.Text="" end
+end)
+task.spawn(function()
+    local saved=GetSavedKey()
+    if saved and saved~="" then
+        KSt.Text="Key salva encontrada! Entrando..."; KSt.TextColor3=Color3.fromRGB(0,200,100); KBox.Text=saved
+        task.wait(0.8)
+        if TryLogin(saved) then return end
+        KSt.Text="Key salva expirou! Digite nova."; KSt.TextColor3=Color3.fromRGB(255,0,0); ClearKey()
+    end
+end)
